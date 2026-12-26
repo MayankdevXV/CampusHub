@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Menu, Moon, Sun, X } from 'lucide-react'
+import { LayoutDashboard, Menu, Moon, Sun, X } from 'lucide-react'
 import { siteConfig } from '../../config/site'
 import type { AuthMode, NavItem } from '../../types/homepage'
 import { BrandLogo } from '../ui/BrandLogo'
@@ -10,6 +10,7 @@ interface NavbarProps {
   onToggleTheme: () => void
   onNavigate: (item: NavItem) => void
   onOpenAuth: (mode: AuthMode) => void
+  onOpenDashboard?: () => void
 }
 
 export function Navbar({
@@ -17,6 +18,7 @@ export function Navbar({
   onToggleTheme,
   onNavigate,
   onOpenAuth,
+  onOpenDashboard,
 }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
@@ -70,6 +72,18 @@ export function Navbar({
             {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
 
+          {onOpenDashboard && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onOpenDashboard}
+              className="hidden xl:inline-flex"
+            >
+              <LayoutDashboard className="h-3.5 w-3.5" />
+              Dashboard
+            </Button>
+          )}
+
           <Button variant="ghost" size="sm" onClick={() => onOpenAuth('login')}>
             Login
           </Button>
@@ -118,6 +132,21 @@ export function Navbar({
               </a>
             ))}
           </nav>
+
+          {onOpenDashboard && (
+            <Button
+              variant="outline"
+              size="md"
+              className="mt-3 w-full"
+              onClick={() => {
+                setMobileMenuOpen(false)
+                onOpenDashboard()
+              }}
+            >
+              <LayoutDashboard className="h-4 w-4" />
+              Preview Student Dashboard
+            </Button>
+          )}
 
           <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-[var(--surface-border)] pt-4">
             <Button

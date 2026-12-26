@@ -35,7 +35,11 @@ function scrollToSection(sectionId: string) {
   }
 }
 
-export function HomePage() {
+interface HomePageProps {
+  onOpenDashboard?: () => void
+}
+
+export function HomePage({ onOpenDashboard }: HomePageProps) {
   const { isDark, toggleTheme } = useTheme()
   const [searchQuery, setSearchQuery] = useState('')
   const [activeFilter, setActiveFilter] = useState<ResourceFilter>('all')
@@ -111,6 +115,7 @@ export function HomePage() {
         onToggleTheme={toggleTheme}
         onNavigate={handleNavigate}
         onOpenAuth={setAuthModalMode}
+        onOpenDashboard={onOpenDashboard}
       />
 
       <main>
@@ -145,7 +150,11 @@ export function HomePage() {
         <WhyCampusHubSection />
       </main>
 
-      <Footer onNavigate={handleNavigate} onOpenInfo={setInfoModalKey} />
+      <Footer
+        onNavigate={handleNavigate}
+        onOpenInfo={setInfoModalKey}
+        onOpenDashboard={onOpenDashboard}
+      />
 
       <ResourcePreviewModal
         resource={selectedResource}
@@ -158,6 +167,7 @@ export function HomePage() {
       <AuthNoticeModal
         mode={authModalMode}
         onClose={() => setAuthModalMode(null)}
+        onOpenDashboard={onOpenDashboard}
       />
       <InfoModal
         infoKey={infoModalKey}

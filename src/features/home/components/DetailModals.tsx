@@ -166,9 +166,14 @@ export function TemplatePreviewModal({ template, onClose }: TemplateModalProps) 
 interface AuthNoticeModalProps {
   mode: AuthMode | null
   onClose: () => void
+  onOpenDashboard?: () => void
 }
 
-export function AuthNoticeModal({ mode, onClose }: AuthNoticeModalProps) {
+export function AuthNoticeModal({
+  mode,
+  onClose,
+  onOpenDashboard,
+}: AuthNoticeModalProps) {
   const isLogin = mode === 'login'
   return (
     <Modal
@@ -189,7 +194,19 @@ export function AuthNoticeModal({ mode, onClose }: AuthNoticeModalProps) {
           <span>No passwords or personal details are collected or stored on this page.</span>
         </div>
 
-        <div className="flex justify-end">
+        <div className="flex flex-wrap justify-end gap-2.5">
+          {onOpenDashboard && (
+            <Button
+              variant="outline"
+              size="md"
+              onClick={() => {
+                onClose()
+                onOpenDashboard()
+              }}
+            >
+              Preview Student Dashboard
+            </Button>
+          )}
           <Button variant="primary" size="md" onClick={onClose}>
             Understood
           </Button>

@@ -6,6 +6,7 @@ import { BrandLogo } from '../ui/BrandLogo'
 interface FooterProps {
   onNavigate: (item: NavItem) => void
   onOpenInfo: (key: InfoModalKey) => void
+  onOpenDashboard?: () => void
 }
 
 function GithubIcon() {
@@ -42,7 +43,7 @@ const socialLinks = [
   { label: 'Website', icon: Globe },
 ] as const
 
-export function Footer({ onNavigate, onOpenInfo }: FooterProps) {
+export function Footer({ onNavigate, onOpenInfo, onOpenDashboard }: FooterProps) {
   return (
     <footer className="border-t border-[var(--surface-border)] bg-[var(--surface-card)]">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -81,6 +82,17 @@ export function Footer({ onNavigate, onOpenInfo }: FooterProps) {
                   </a>
                 </li>
               ))}
+              {onOpenDashboard && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={onOpenDashboard}
+                    className="cursor-pointer text-[var(--text-muted)] transition hover:text-brand-purple dark:hover:text-violet-300"
+                  >
+                    Student Dashboard
+                  </button>
+                </li>
+              )}
             </ul>
           </div>
 
