@@ -1,10 +1,13 @@
 import {
+  AlertCircle,
   ArrowUpRight,
+  BookOpen,
   Calculator,
   CheckSquare,
   Code2,
   Compass,
   FileText,
+  RefreshCw,
   RotateCcw,
   Sigma,
 } from 'lucide-react'
@@ -19,6 +22,9 @@ interface FeaturedResourcesSectionProps {
   searchQuery: string
   onResetFilters: () => void
   onSelectResource: (resource: ResourceItem) => void
+  studyMaterialsLoading: boolean
+  studyMaterialsError: string | null
+  onRetryStudyMaterials: () => void
 }
 
 const filterOptions: { value: ResourceFilter; label: string }[] = [
@@ -39,6 +45,35 @@ const resourceIcons: Record<ResourceItem['iconName'], typeof FileText> = {
   Sigma,
 }
 
+function ResourceSkeletonGrid() {
+  return (
+    <div
+      aria-label="Loading featured study materials"
+      aria-busy="true"
+      className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+    >
+      {Array.from({ length: 3 }).map((_, index) => (
+        <div
+          key={index}
+          className="animate-pulse rounded-[var(--radius-card)] border border-[var(--surface-border)] bg-[var(--surface-card)] p-6 shadow-xs"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="h-11 w-11 rounded-2xl bg-[var(--surface-muted)]" />
+            <div className="h-6 w-28 rounded-full bg-[var(--surface-muted)]" />
+          </div>
+          <div className="mt-5 h-5 w-4/5 rounded-full bg-[var(--surface-muted)]" />
+          <div className="mt-3 h-3.5 w-full rounded-full bg-[var(--surface-muted)]" />
+          <div className="mt-2 h-3.5 w-2/3 rounded-full bg-[var(--surface-muted)]" />
+          <div className="mt-6 flex items-center justify-between border-t border-[var(--surface-border)] pt-4">
+            <div className="h-3 w-20 rounded-full bg-[var(--surface-muted)]" />
+            <div className="h-6 w-28 rounded-full bg-[var(--surface-muted)]" />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export function FeaturedResourcesSection({
   resources,
   activeFilter,
@@ -46,8 +81,14 @@ export function FeaturedResourcesSection({
   searchQuery,
   onResetFilters,
   onSelectResource,
+  studyMaterialsLoading,
+  studyMaterialsError,
+  onRetryStudyMaterials,
 }: FeaturedResourcesSectionProps) {
   const hasFilters = activeFilter !== 'all' || searchQuery.trim() !== ''
+  const showsStudyMaterials =
+    activeFilter === 'all' || activeFilter === 'study-materials'
+  const isStudyTabOnly = activeFilter === 'study-materials'
 
   return (
     <section
@@ -62,7 +103,7 @@ export function FeaturedResourcesSection({
                 Featured Resources
               </span>
               <span className="inline-flex rounded-full border border-[var(--surface-border)] bg-[var(--surface-card)] px-3 py-1 text-xs font-medium text-[var(--text-muted)]">
-                Sample demonstration data
+                Study Materials from Supabase
               </span>
             </div>
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
@@ -108,8 +149,62 @@ export function FeaturedResourcesSection({
           })}
         </div>
 
-        {/* Resource grid */}
-        {resources.length > 0 ? (
+        {/* Inline loading/error states when viewing All tab alongside non-Study-Materials items */}
+        {!isStudyTabOnly && showsStudyMaterials && studyMaterialsLoading && (
+          <p className="mt-6 text-xs font-medium text-[var(--text-muted)]">
+            Loading featured study materials from Supabase...
+          </p>
+        )}
+
+        {!isStudyTabOnly && showsStudyMaterials && studyMaterialsError && (
+          <div
+            role="alert"
+            className="mt-6 flex flex-col gap-3 rounded-[var(--radius-card)] border border-brand-coral/35 bg-brand-coral/10 p-4 text-sm text-rose-700 sm:flex-row sm:items-center sm:justify-between dark:text-rose-300"
+          >
+            <div className="flex items-start gap-2.5">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>Couldn’t load featured study materials: {studyMaterialsError}</span>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onRetryStudyMaterials}
+              className="self-start sm:self-auto"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              Retry
+            </Button>
+          </div>
+        )}
+
+        {/* Resource grid / dedicated Study Materials states */}
+        {isStudyTabOnly && studyMaterialsLoading ? (
+          <ResourceSkeletonGrid />
+        ) : isStudyTabOnly && studyMaterialsError ? (
+          <div
+            role="alert"
+            className="mt-8 rounded-[var(--radius-card)] border border-brand-coral/35 bg-brand-coral/10 p-10 text-center"
+          >
+            <div className="mx-auto mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-coral/15 text-rose-600 dark:text-rose-300">
+              <AlertCircle className="h-5 w-5" />
+            </div>
+            <h3 className="text-lg font-bold text-[var(--text-primary)]">
+              Unable to load Study Materials
+            </h3>
+            <p className="mx-auto mt-2 max-w-md text-sm text-[var(--text-muted)]">
+              {studyMaterialsError}
+            </p>
+            <Button
+              variant="primary"
+              size="md"
+              onClick={onRetryStudyMaterials}
+              className="mt-5"
+            >
+              <RefreshCw className="h-4 w-4" />
+              Retry
+            </Button>
+          </div>
+        ) : resources.length > 0 ? (
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {resources.map((resource) => {
               const Icon = resourceIcons[resource.iconName]
@@ -156,15 +251,36 @@ export function FeaturedResourcesSection({
           </div>
         ) : (
           <div className="mt-8 rounded-[var(--radius-card)] border border-dashed border-[var(--surface-border)] bg-[var(--surface-card)] p-10 text-center">
+            {isStudyTabOnly && !searchQuery.trim() && (
+              <div className="mx-auto mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--surface-muted)] text-[var(--text-muted)]">
+                <BookOpen className="h-5 w-5" />
+              </div>
+            )}
             <h3 className="text-lg font-bold text-[var(--text-primary)]">
-              No matching sample resources found
+              {isStudyTabOnly && !searchQuery.trim()
+                ? 'No featured study materials yet'
+                : 'No matching resources found'}
             </h3>
             <p className="mt-2 text-sm text-[var(--text-muted)]">
-              Try a different keyword or reset the category filter to view all demonstration resources.
+              {isStudyTabOnly && !searchQuery.trim()
+                ? 'Featured study materials published in Supabase will appear here automatically.'
+                : 'Try a different keyword or reset the category filter to view available resources.'}
             </p>
-            <Button variant="primary" size="md" onClick={onResetFilters} className="mt-5">
-              Show All Resources
-            </Button>
+            {isStudyTabOnly && !searchQuery.trim() ? (
+              <Button
+                variant="outline"
+                size="md"
+                onClick={onRetryStudyMaterials}
+                className="mt-5"
+              >
+                <RefreshCw className="h-4 w-4" />
+                Refresh
+              </Button>
+            ) : (
+              <Button variant="primary" size="md" onClick={onResetFilters} className="mt-5">
+                Show All Resources
+              </Button>
+            )}
           </div>
         )}
       </div>

@@ -119,26 +119,10 @@ export const categoriesData: CategoryItem[] = [
 ]
 
 /**
- * Sample featured resources (demonstration data only).
+ * Sample non-Study-Materials featured resources (demonstration data only).
+ * Study Materials are loaded live from Supabase `public.study_materials`.
  */
 export const featuredResourcesData: ResourceItem[] = [
-  {
-    id: 'res-dsa-notes',
-    title: 'Data Structures Quick Revision Notes',
-    category: 'study-materials',
-    categoryLabel: 'Study Materials',
-    description:
-      'Clean unit-wise summary covering arrays, linked lists, trees, graphs, and common time complexities for semester exams.',
-    format: 'PDF Guide',
-    level: 'Undergraduate · CS / IT',
-    tone: 'purple',
-    iconName: 'FileText',
-    highlights: [
-      'Concise bullet-point explanations for fast pre-exam review',
-      'Comparison tables for sorting and searching algorithms',
-      'Sample viva questions included at the end of each unit',
-    ],
-  },
   {
     id: 'res-cgpa-tool',
     title: 'CGPA & SGPA Percentage Calculator',
@@ -205,23 +189,6 @@ export const featuredResourcesData: ResourceItem[] = [
       'Week-by-week preparation milestones for placements',
       'ATS-friendly resume dos and don’ts for freshers',
       'Quick prompts for explaining academic projects clearly',
-    ],
-  },
-  {
-    id: 'res-eng-maths',
-    title: 'Applied Mathematics Formula Sheet',
-    category: 'study-materials',
-    categoryLabel: 'Study Materials',
-    description:
-      'Compact reference sheet for calculus, matrices, differential equations, and probability distributions.',
-    format: 'PDF Sheet',
-    level: '1st & 2nd Year',
-    tone: 'blue',
-    iconName: 'Sigma',
-    highlights: [
-      'Grouped by exam module for easy lookup',
-      'Readable typography designed for phone or print',
-      'Includes key identities and standard transforms',
     ],
   },
 ]

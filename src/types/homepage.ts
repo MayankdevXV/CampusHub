@@ -12,8 +12,6 @@ export type AccentTone = 'purple' | 'blue' | 'coral' | 'emerald' | 'amber' | 'in
 
 export type InfoModalKey = 'about' | 'contact' | 'privacy' | 'terms'
 
-export type AuthMode = 'login' | 'signup'
-
 export interface NavItem {
   label: string
   href: string

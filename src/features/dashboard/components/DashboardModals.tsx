@@ -1,4 +1,4 @@
-import { Bookmark, CheckCircle2, Info, LogOut } from 'lucide-react'
+import { AlertCircle, Bookmark, CheckCircle2, Info, Loader2, LogOut } from 'lucide-react'
 import { Button } from '../../../components/ui/Button'
 import { Modal } from '../../../components/ui/Modal'
 import type { DashboardResourceItem } from '../../../types/dashboard'
@@ -89,34 +89,67 @@ export function DashboardResourceModal({
 
 interface LogoutModalProps {
   open: boolean
+  signingOut: boolean
+  error: string | null
   onClose: () => void
-  onConfirmBackHome: () => void
+  onConfirmSignOut: () => void
 }
 
 export function LogoutNoticeModal({
   open,
+  signingOut,
+  error,
   onClose,
-  onConfirmBackHome,
+  onConfirmSignOut,
 }: LogoutModalProps) {
   return (
     <Modal
       open={open}
-      title="Exit Dashboard Preview?"
-      subtitle="No real account session is active yet"
-      onClose={onClose}
+      title="Sign out of CampusHub?"
+      subtitle="You’ll be returned to the public homepage"
+      onClose={signingOut ? () => {} : onClose}
     >
       <div className="space-y-4">
         <p className="text-sm leading-relaxed text-[var(--text-muted)]">
-          Authentication is not connected yet, so clicking Logout simply takes you back to the CampusHub public homepage.
+          Signing out will end your current Supabase session on this device. You can log back in anytime.
         </p>
 
+        {error && (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-2xl border border-brand-coral/35 bg-brand-coral/12 p-3 text-xs text-rose-700 dark:text-rose-300"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
+
         <div className="flex justify-end gap-2.5">
-          <Button variant="outline" size="md" onClick={onClose}>
-            Stay Here
+          <Button
+            variant="outline"
+            size="md"
+            onClick={onClose}
+            disabled={signingOut}
+          >
+            Cancel
           </Button>
-          <Button variant="coral" size="md" onClick={onConfirmBackHome}>
-            <LogOut className="h-4 w-4" />
-            Return to Homepage
+          <Button
+            variant="coral"
+            size="md"
+            onClick={onConfirmSignOut}
+            disabled={signingOut}
+          >
+            {signingOut ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Signing out...
+              </>
+            ) : (
+              <>
+                <LogOut className="h-4 w-4" />
+                Logout
+              </>
+            )}
           </Button>
         </div>
       </div>

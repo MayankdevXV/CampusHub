@@ -2,11 +2,13 @@ import { ArrowRight, Sparkles } from 'lucide-react'
 import { Button } from '../../../components/ui/Button'
 
 interface WelcomeBannerProps {
+  studentFirstName: string
   onExploreStudyMaterials: () => void
   onBrowseTemplates: () => void
 }
 
 export function WelcomeBanner({
+  studentFirstName,
   onExploreStudyMaterials,
   onBrowseTemplates,
 }: WelcomeBannerProps) {
@@ -26,11 +28,11 @@ export function WelcomeBanner({
         <div className="max-w-2xl">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/18 px-3 py-1 text-xs font-semibold text-white backdrop-blur-xs">
             <Sparkles className="h-3.5 w-3.5" />
-            Demo Student Workspace
+            Student Workspace
           </span>
 
           <h2 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">
-            Welcome back, Student!
+            Welcome back, {studentFirstName}!
           </h2>
 
           <p className="mt-2 text-sm leading-relaxed text-white/88 sm:text-base">

@@ -24,22 +24,6 @@ export const baseStats = {
 
 export const recentlyViewedData: DashboardResourceItem[] = [
   {
-    id: 'rv-dsa-notes',
-    title: 'Data Structures Quick Revision Notes',
-    categoryLabel: 'Study Materials',
-    categoryKey: 'study-materials',
-    description:
-      'Unit-wise exam summary covering arrays, stacks, queues, trees, graphs, and sorting comparisons.',
-    meta: 'Viewed 2h ago · PDF Guide',
-    tone: 'purple',
-    iconName: 'FileText',
-    highlights: [
-      'Concise bullet-point notes for rapid revision',
-      'Time & space complexity cheat sheet',
-      'Practice viva questions per unit',
-    ],
-  },
-  {
     id: 'rv-cgpa-calc',
     title: 'CGPA & SGPA Calculator',
     categoryLabel: 'Student Tools',
@@ -77,22 +61,6 @@ export const recentlyViewedData: DashboardResourceItem[] = [
 
 export const recommendedResourcesData: DashboardResourceItem[] = [
   {
-    id: 'rec-eng-maths',
-    title: 'Applied Mathematics Formula Sheet',
-    categoryLabel: 'Study Materials',
-    categoryKey: 'study-materials',
-    description:
-      'Handy single-sheet reference for calculus, matrices, differential equations, and probability.',
-    meta: 'PDF Sheet · 1st & 2nd Year',
-    tone: 'purple',
-    iconName: 'Sigma',
-    highlights: [
-      'Organized cleanly by exam module',
-      'Mobile-friendly spacing and crisp math layout',
-      'Ideal for quick pre-exam lookup',
-    ],
-  },
-  {
     id: 'rec-resume-pack',
     title: 'ATS-Friendly Student Resume Pack',
     categoryLabel: 'Templates',
@@ -124,22 +92,6 @@ export const recommendedResourcesData: DashboardResourceItem[] = [
       'Verified educational websites for college courses',
       'Grouped by subject and learning level',
       'Quick notes on what each portal offers best',
-    ],
-  },
-  {
-    id: 'rec-project-guide',
-    title: 'Mini-Project Documentation Guide',
-    categoryLabel: 'Study Materials',
-    categoryKey: 'study-materials',
-    description:
-      'Step-by-step blueprint for problem statements, architecture diagrams, testing, and final viva prep.',
-    meta: 'Checklist · Engineering & Science',
-    tone: 'amber',
-    iconName: 'Code2',
-    highlights: [
-      'Clear chapter-by-chapter project flow',
-      'Common formatting pitfalls to avoid',
-      'Helpful review checklist before submission',
     ],
   },
   {
@@ -176,7 +128,7 @@ export const recommendedResourcesData: DashboardResourceItem[] = [
   },
 ]
 
-export const initialBookmarkedIds: string[] = ['rv-dsa-notes', 'rec-resume-pack']
+export const initialBookmarkedIds: string[] = ['rec-resume-pack']
 
 export const quickAccessItems: QuickAccessItem[] = [
   {

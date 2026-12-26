@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { LayoutDashboard, Menu, Moon, Sun, X } from 'lucide-react'
+import { LayoutDashboard, LogOut, Menu, Moon, Sun, X } from 'lucide-react'
 import { siteConfig } from '../../config/site'
-import type { AuthMode, NavItem } from '../../types/homepage'
+import type { NavItem } from '../../types/homepage'
 import { BrandLogo } from '../ui/BrandLogo'
 import { Button } from '../ui/Button'
 
@@ -9,16 +9,24 @@ interface NavbarProps {
   isDark: boolean
   onToggleTheme: () => void
   onNavigate: (item: NavItem) => void
-  onOpenAuth: (mode: AuthMode) => void
-  onOpenDashboard?: () => void
+  onOpenLogin: () => void
+  onOpenRegister: () => void
+  onOpenDashboard: () => void
+  isAuthenticated: boolean
+  userFirstName: string | null
+  onSignOut: () => void
 }
 
 export function Navbar({
   isDark,
   onToggleTheme,
   onNavigate,
-  onOpenAuth,
+  onOpenLogin,
+  onOpenRegister,
   onOpenDashboard,
+  isAuthenticated,
+  userFirstName,
+  onSignOut,
 }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
@@ -72,24 +80,36 @@ export function Navbar({
             {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
 
-          {onOpenDashboard && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={onOpenDashboard}
-              className="hidden xl:inline-flex"
-            >
-              <LayoutDashboard className="h-3.5 w-3.5" />
-              Dashboard
-            </Button>
+          {isAuthenticated ? (
+            <>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={onOpenDashboard}
+              >
+                <LayoutDashboard className="h-3.5 w-3.5" />
+                {userFirstName ? `${userFirstName}’s Dashboard` : 'Dashboard'}
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onSignOut}
+                className="text-rose-600 hover:bg-brand-coral/12 hover:text-rose-600 dark:text-rose-400"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                Logout
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button variant="ghost" size="sm" onClick={onOpenLogin}>
+                Login
+              </Button>
+              <Button variant="primary" size="sm" onClick={onOpenRegister}>
+                Sign Up
+              </Button>
+            </>
           )}
-
-          <Button variant="ghost" size="sm" onClick={() => onOpenAuth('login')}>
-            Login
-          </Button>
-          <Button variant="primary" size="sm" onClick={() => onOpenAuth('signup')}>
-            Sign Up
-          </Button>
         </div>
 
         {/* Mobile controls */}
@@ -133,44 +153,60 @@ export function Navbar({
             ))}
           </nav>
 
-          {onOpenDashboard && (
-            <Button
-              variant="outline"
-              size="md"
-              className="mt-3 w-full"
-              onClick={() => {
-                setMobileMenuOpen(false)
-                onOpenDashboard()
-              }}
-            >
-              <LayoutDashboard className="h-4 w-4" />
-              Preview Student Dashboard
-            </Button>
-          )}
-
-          <div className="mt-4 grid grid-cols-2 gap-2.5 border-t border-[var(--surface-border)] pt-4">
-            <Button
-              variant="outline"
-              size="md"
-              className="w-full"
-              onClick={() => {
-                setMobileMenuOpen(false)
-                onOpenAuth('login')
-              }}
-            >
-              Login
-            </Button>
-            <Button
-              variant="primary"
-              size="md"
-              className="w-full"
-              onClick={() => {
-                setMobileMenuOpen(false)
-                onOpenAuth('signup')
-              }}
-            >
-              Sign Up
-            </Button>
+          <div className="mt-4 border-t border-[var(--surface-border)] pt-4">
+            {isAuthenticated ? (
+              <div className="space-y-2.5">
+                <Button
+                  variant="primary"
+                  size="md"
+                  className="w-full"
+                  onClick={() => {
+                    setMobileMenuOpen(false)
+                    onOpenDashboard()
+                  }}
+                >
+                  <LayoutDashboard className="h-4 w-4" />
+                  {userFirstName ? `Open ${userFirstName}’s Dashboard` : 'Open Dashboard'}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="md"
+                  className="w-full text-rose-600 hover:border-brand-coral/50 hover:text-rose-600 dark:text-rose-400"
+                  onClick={() => {
+                    setMobileMenuOpen(false)
+                    onSignOut()
+                  }}
+                >
+                  <LogOut className="h-4 w-4" />
+                  Logout
+                </Button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-2.5">
+                <Button
+                  variant="outline"
+                  size="md"
+                  className="w-full"
+                  onClick={() => {
+                    setMobileMenuOpen(false)
+                    onOpenLogin()
+                  }}
+                >
+                  Login
+                </Button>
+                <Button
+                  variant="primary"
+                  size="md"
+                  className="w-full"
+                  onClick={() => {
+                    setMobileMenuOpen(false)
+                    onOpenRegister()
+                  }}
+                >
+                  Sign Up
+                </Button>
+              </div>
+            )}
           </div>
         </div>
       )}

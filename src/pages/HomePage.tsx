@@ -1,9 +1,13 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Footer } from '../components/layout/Footer'
 import { Navbar } from '../components/layout/Navbar'
+import { useAuth } from '../features/account/AuthContext'
+import { getDisplayName, getFirstName } from '../features/account/authUtils'
+import { mapStudyMaterialToHomepageItem } from '../features/study-materials/studyMaterialsMapper'
+import { fetchFeaturedStudyMaterials } from '../features/study-materials/studyMaterialsService'
+import { StudyMaterialsError } from '../features/study-materials/types'
 import { useTheme } from '../hooks/useTheme'
 import type {
-  AuthMode,
   CategoryId,
   InfoModalKey,
   NavItem,
@@ -13,7 +17,6 @@ import type {
 } from '../types/homepage'
 import { CategoriesSection } from '../features/home/components/CategoriesSection'
 import {
-  AuthNoticeModal,
   InfoModal,
   ResourcePreviewModal,
   TemplatePreviewModal,
@@ -36,23 +39,83 @@ function scrollToSection(sectionId: string) {
 }
 
 interface HomePageProps {
-  onOpenDashboard?: () => void
+  onOpenDashboard: () => void
+  onOpenLogin: () => void
+  onOpenRegister: () => void
 }
 
-export function HomePage({ onOpenDashboard }: HomePageProps) {
+export function HomePage({
+  onOpenDashboard,
+  onOpenLogin,
+  onOpenRegister,
+}: HomePageProps) {
   const { isDark, toggleTheme } = useTheme()
+  const { user, profile, signOut } = useAuth()
   const [searchQuery, setSearchQuery] = useState('')
   const [activeFilter, setActiveFilter] = useState<ResourceFilter>('all')
 
   const [selectedResource, setSelectedResource] = useState<ResourceItem | null>(null)
   const [selectedTemplate, setSelectedTemplate] = useState<TemplateItem | null>(null)
-  const [authModalMode, setAuthModalMode] = useState<AuthMode | null>(null)
   const [infoModalKey, setInfoModalKey] = useState<InfoModalKey | null>(null)
+
+  // Live featured Study Materials from Supabase (no hardcoded fallback data)
+  const [featuredStudyMaterials, setFeaturedStudyMaterials] = useState<ResourceItem[]>([])
+  const [studyMaterialsLoading, setStudyMaterialsLoading] = useState(true)
+  const [studyMaterialsError, setStudyMaterialsError] = useState<string | null>(null)
+
+  const loadFeaturedStudyMaterials = useCallback(async () => {
+    setStudyMaterialsLoading(true)
+    setStudyMaterialsError(null)
+    try {
+      const records = await fetchFeaturedStudyMaterials()
+      setFeaturedStudyMaterials(records.map(mapStudyMaterialToHomepageItem))
+    } catch (error) {
+      const message =
+        error instanceof StudyMaterialsError
+          ? error.message
+          : 'Unable to load featured study materials right now. Please try again.'
+      setFeaturedStudyMaterials([])
+      setStudyMaterialsError(message)
+    } finally {
+      setStudyMaterialsLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    const run = async () => {
+      setStudyMaterialsLoading(true)
+      setStudyMaterialsError(null)
+      try {
+        const records = await fetchFeaturedStudyMaterials()
+        if (!active) return
+        setFeaturedStudyMaterials(records.map(mapStudyMaterialToHomepageItem))
+      } catch (error) {
+        if (!active) return
+        const message =
+          error instanceof StudyMaterialsError
+            ? error.message
+            : 'Unable to load featured study materials right now. Please try again.'
+        setFeaturedStudyMaterials([])
+        setStudyMaterialsError(message)
+      } finally {
+        if (active) setStudyMaterialsLoading(false)
+      }
+    }
+    void run()
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const displayName = user ? getDisplayName(user, profile) : null
+  const firstName = displayName ? getFirstName(displayName) : null
 
   const normalizedQuery = searchQuery.trim().toLowerCase()
 
   const filteredResources = useMemo(() => {
-    return featuredResourcesData.filter((resource) => {
+    const combined = [...featuredStudyMaterials, ...featuredResourcesData]
+    return combined.filter((resource) => {
       const matchesCategory =
         activeFilter === 'all' || resource.category === activeFilter
       if (!matchesCategory) return false
@@ -65,7 +128,7 @@ export function HomePage({ onOpenDashboard }: HomePageProps) {
         resource.format.toLowerCase().includes(normalizedQuery)
       )
     })
-  }, [activeFilter, normalizedQuery])
+  }, [activeFilter, featuredStudyMaterials, normalizedQuery])
 
   const filteredTemplates = useMemo(() => {
     if (!normalizedQuery) return featuredTemplatesData
@@ -114,8 +177,14 @@ export function HomePage({ onOpenDashboard }: HomePageProps) {
         isDark={isDark}
         onToggleTheme={toggleTheme}
         onNavigate={handleNavigate}
-        onOpenAuth={setAuthModalMode}
+        onOpenLogin={onOpenLogin}
+        onOpenRegister={onOpenRegister}
         onOpenDashboard={onOpenDashboard}
+        isAuthenticated={Boolean(user)}
+        userFirstName={firstName}
+        onSignOut={() => {
+          void signOut()
+        }}
       />
 
       <main>
@@ -138,6 +207,11 @@ export function HomePage({ onOpenDashboard }: HomePageProps) {
           searchQuery={searchQuery}
           onResetFilters={handleResetFilters}
           onSelectResource={setSelectedResource}
+          studyMaterialsLoading={studyMaterialsLoading}
+          studyMaterialsError={studyMaterialsError}
+          onRetryStudyMaterials={() => {
+            void loadFeaturedStudyMaterials()
+          }}
         />
 
         <FeaturedTemplatesSection
@@ -163,11 +237,6 @@ export function HomePage({ onOpenDashboard }: HomePageProps) {
       <TemplatePreviewModal
         template={selectedTemplate}
         onClose={() => setSelectedTemplate(null)}
-      />
-      <AuthNoticeModal
-        mode={authModalMode}
-        onClose={() => setAuthModalMode(null)}
-        onOpenDashboard={onOpenDashboard}
       />
       <InfoModal
         infoKey={infoModalKey}

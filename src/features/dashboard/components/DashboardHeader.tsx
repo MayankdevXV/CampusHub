@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Bell, Menu, Moon, Search, Sun, User, X } from 'lucide-react'
+import { Bell, Menu, Moon, Search, Sun, X } from 'lucide-react'
 import type { DashboardNavId, DashboardNotification } from '../../../types/dashboard'
 
 interface DashboardHeaderProps {
@@ -12,6 +12,9 @@ interface DashboardHeaderProps {
   notifications: DashboardNotification[]
   onMarkAllRead: () => void
   onOpenSettings: () => void
+  studentName: string
+  studentInitials: string
+  studentEmail?: string
 }
 
 const navTitles: Record<DashboardNavId, string> = {
@@ -34,6 +37,9 @@ export function DashboardHeader({
   notifications,
   onMarkAllRead,
   onOpenSettings,
+  studentName,
+  studentInitials,
+  studentEmail,
 }: DashboardHeaderProps) {
   const [notifOpen, setNotifOpen] = useState(false)
   const notifRef = useRef<HTMLDivElement>(null)
@@ -187,17 +193,17 @@ export function DashboardHeader({
             type="button"
             onClick={onOpenSettings}
             className="flex cursor-pointer items-center gap-2.5 rounded-full border border-[var(--surface-border)] bg-[var(--surface-card)] py-1 pr-3 pl-1 transition hover:border-brand-purple/45"
-            title="View student profile settings (demo)"
+            title="View student profile settings"
           >
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-brand-purple to-brand-blue text-xs font-bold text-white">
-              <User className="h-4 w-4" />
+              {studentInitials}
             </div>
-            <div className="hidden text-left sm:block">
-              <p className="text-xs leading-tight font-semibold text-[var(--text-primary)]">
-                Student
+            <div className="hidden max-w-[140px] text-left sm:block">
+              <p className="truncate text-xs leading-tight font-semibold text-[var(--text-primary)]">
+                {studentName}
               </p>
-              <p className="text-[10px] leading-tight text-[var(--text-muted)]">
-                Demo Profile
+              <p className="truncate text-[10px] leading-tight text-[var(--text-muted)]">
+                {studentEmail ?? 'Student Account'}
               </p>
             </div>
           </button>

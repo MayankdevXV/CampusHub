@@ -1,6 +1,5 @@
 import { CheckCircle2, Info, SlidersHorizontal } from 'lucide-react'
 import type {
-  AuthMode,
   InfoModalKey,
   ResourceItem,
   TemplateItem,
@@ -159,59 +158,6 @@ export function TemplatePreviewModal({ template, onClose }: TemplateModalProps) 
           </div>
         </div>
       )}
-    </Modal>
-  )
-}
-
-interface AuthNoticeModalProps {
-  mode: AuthMode | null
-  onClose: () => void
-  onOpenDashboard?: () => void
-}
-
-export function AuthNoticeModal({
-  mode,
-  onClose,
-  onOpenDashboard,
-}: AuthNoticeModalProps) {
-  const isLogin = mode === 'login'
-  return (
-    <Modal
-      open={mode !== null}
-      title={isLogin ? 'Student Login (Coming Soon)' : 'Create Account (Coming Soon)'}
-      subtitle="Authentication is not connected in this homepage preview"
-      onClose={onClose}
-    >
-      <div className="space-y-4">
-        <p className="text-sm leading-relaxed text-[var(--text-muted)]">
-          {isLogin
-            ? 'Student sign-in will be securely connected to Appwrite Authentication in an upcoming milestone so you can access bookmarks, profiles, and orders.'
-            : 'Account registration will be added once the backend is connected so students can save favorite resources and track template orders.'}
-        </p>
-
-        <div className="flex items-start gap-2.5 rounded-2xl border border-brand-purple/20 bg-brand-purple/8 p-3.5 text-xs leading-relaxed text-[var(--text-primary)] dark:bg-brand-purple/15">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-purple dark:text-violet-300" />
-          <span>No passwords or personal details are collected or stored on this page.</span>
-        </div>
-
-        <div className="flex flex-wrap justify-end gap-2.5">
-          {onOpenDashboard && (
-            <Button
-              variant="outline"
-              size="md"
-              onClick={() => {
-                onClose()
-                onOpenDashboard()
-              }}
-            >
-              Preview Student Dashboard
-            </Button>
-          )}
-          <Button variant="primary" size="md" onClick={onClose}>
-            Understood
-          </Button>
-        </div>
-      </div>
     </Modal>
   )
 }
